@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUX-R × Algérie Télécom — DOT de Tlemcen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THÈME LUX-R (CLAIR / SOMBRE + OR #D4AF37)
+       ========================================================================= */
+    :root {
+      --gold: #D4AF37;
+      --gold-dark: #A8841E;
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-2: #F8FAFC;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #CBD5E1;
+      --primary: #003A70;
+      --primary-2: #0056A3;
+      --accent: #0F7B3E;
+      --danger: #DC2626;
+      --radius: 14px;
+    }
+
+    html.dark {
+      --bg: #0B1120;
+      --surface: #111827;
+      --surface-2: #1E293B;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --border: #334155;
+      --primary: #1D4ED8;
+      --primary-2: #3B82F6;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-2); }
+    .btn-gold { background: var(--gold); color: #0F172A; }
+    .btn-gold:hover { background: var(--gold-dark); color: #fff; }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-danger { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+    .btn-danger:hover { background: #EF4444; color: #fff; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.875rem;
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    }
+
+    .nav-tab {
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--gold);
+    }
+
+    .sub-tab {
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .sub-tab.active {
+      background: var(--gold);
+      color: #0F172A;
+      border-color: var(--gold-dark);
+    }
+
+    /* Modales génériques */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      width: 100%;
+      max-width: 820px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Modale officielle Attestation N&B (niveau supérieur garanti) */
+    #att-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    #att-modal.open { display: flex; }
+
+    /* Feuille officielle A4 Attestation de dépose globale */
+    .att-paper {
+      width: 100%;
+      max-width: 210mm;
+      margin: 0 auto;
+      background: #FFFFFF;
+      color: #000000;
+      padding: 10mm 12mm;
+      border: 1.5px solid #000000;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.3;
+    }
+    .att-paper.att-bw,
+    .att-paper.att-bw * {
+      filter: grayscale(100%) contrast(150%) !important;
+      color: #000000 !important;
+      border-color: #000000 !important;
+    }
+    .att-paper.att-bw svg [fill] { fill: #000000 !important; }
+    .att-header {
+      display: grid;
+      grid-template-columns: 165px 1fr 125px;
+      border: 1.5px solid #000000;
+    }
+    .att-header > div {
+      border-right: 1.5px solid #000000;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .att-header > div:last-child { border-right: none; font-size: 8pt; }
+    .att-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 8pt;
+    }
+    .att-table th, .att-table td {
+      border: 1px solid #000000;
+      padding: 3px 4px;
+      text-align: center;
+    }
+    .att-table th { background: #F1F5F9; font-weight: 700; }
+    .att-sigs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1.5px solid #000000;
+      margin-top: 8px;
+      font-size: 7.8pt;
+    }
+    .att-sig-cell {
+      border: 1px solid #000000;
+      min-height: 68px;
+      padding: 4px;
+      text-align: center;
+    }
+    .att-sig-wide {
+      grid-column: 1 / -1;
+      border: 1px solid #000000;
+      min-height: 64px;
+      padding: 4px;
+      text-align: center;
+    }
+
+    /* Toast notification */
+    #toast-box {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Impression propre A4 */
+    @media print {
+      body * { visibility: hidden !important; }
+      body.printing-attestation #att-modal,
+      body.printing-attestation #att-modal * {
+        visibility: visible !important;
+      }
+      body.printing-attestation #att-modal {
+        position: static !important;
+        background: #fff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      body.printing-attestation .no-print { display: none !important; }
+      body.printing-attestation #att-paper-container,
+      body.printing-attestation .att-paper {
+        width: 100% !important;
+        max-width: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body:not(.printing-attestation) #print-preview-area,
+      body:not(.printing-attestation) #print-preview-area * {
+        visibility: visible !important;
+      }
+      body:not(.printing-attestation) #print-preview-area {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        color: #000;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =====================================================================
+       EN-TÊTE PRINCIPAL LUX-R × ALGÉRIE TÉLÉCOM
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b" style="background: var(--surface); border-color: var(--border);">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center font-black text-2xl shadow"
+             style="background: #0F172A; border: 2px solid var(--gold); color: var(--gold);">
+          R
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-lg">LUX-<span style="color: var(--gold);">R</span></span>
+            <span class="text-xs px-2 py-0.5 rounded-full font-semibold"
+                  style="background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);">
+              DOT Tlemcen
+            </span>
+          </div>
+          <p class="text-xs" style="color: var(--muted);">Gestion de dépose câbles cuivre — MERISE</p>
+        </div>
+      </div>
+
+      <!-- Actions en-tête (PAS d'export CSV) -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-outline" onclick="openModal('print-modal')">🖨️ Imprimer</button>
+        <button type="button" class="btn btn-outline" onclick="openModal('pdf-modal')">📕 PDF</button>
+        <button type="button" class="btn btn-gold" onclick="openModal('scan-modal')">📷 Scanner</button>
+        <button type="button" class="btn btn-outline" onclick="toggleTheme()" title="Basculer thème">🌓</button>
+      </div>
+    </div>
+
+    <!-- Navigation 6 fenêtres -->
+    <nav class="max-w-7xl mx-auto px-4 pb-3 flex items-center gap-1.5 overflow-x-auto" aria-label="Navigation principale">
+      <button type="button" class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Tableau de bord</button>
+      <button type="button" class="nav-tab" data-tab="comptage" onclick="switchTab('comptage')">📐 Comptage Câbles & Modèles</button>
+      <button type="button" class="nav-tab" data-tab="projets" onclick="switchTab('projets')">📁 Projets, ODS & Entreprises</button>
+      <button type="button" class="nav-tab" data-tab="ajouter" onclick="switchTab('ajouter')">➕ Ajouter</button>
+      <button type="button" class="nav-tab" data-tab="analyse" onclick="switchTab('analyse')">🔎 Analyse & Recherche 360°</button>
+      <button type="button" class="nav-tab" data-tab="admin" onclick="switchTab('admin')">⚙️ Admin Site LUX-R</button>
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       CONTENU PRINCIPAL
+       ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- 1. TABLEAU DE BORD -->
+    <section id="tab-dashboard" class="tab-section space-y-6">
+      <div id="dash-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="card p-5 lg:col-span-2 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-base">Avancement ML par Projet (Prévu vs Déposé)</h2>
+            <span class="text-xs" style="color: var(--muted);">Temps réel</span>
+          </div>
+          <div id="dash-bars" class="space-y-3"></div>
+        </div>
+        <div class="card p-5 space-y-3">
+          <h2 class="font-bold text-base">Activité récente (États journaliers)</h2>
+          <div id="dash-recent" class="space-y-2.5 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COMPTAGE CÂBLES & MODÈLES -->
+    <section id="tab-comptage" class="tab-section hidden space-y-6">
+      <div class="card p-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-bold text-base">Comptage détaillé — 19 calibres MERISE & PC</h2>
+          <p class="text-xs" style="color: var(--muted);">Sélectionnez un projet pour consulter les quantités prévues, déposées et générer l'Attestation N&B.</p>
+        </div>
+        <select id="comptage-project-select" class="select max-w-md" onchange="renderComptage()"></select>
+      </div>
+
+      <div id="comptage-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <div class="card p-5 overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="border-b" style="border-color: var(--border); color: var(--muted);">
+              <th class="text-left py-2 px-3">Pose</th>
+              <th class="text-left py-2 px-3">Calibre</th>
+              <th class="text-right py-2 px-3">Prévu (ML)</th>
+              <th class="text-right py-2 px-3">Déposé (ML)</th>
+              <th class="text-right py-2 px-3">Écart (ML)</th>
+              <th class="text-right py-2 px-3">Taux</th>
+            </tr>
+          </thead>
+          <tbody id="comptage-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. PROJETS, ODS & ENTREPRISES -->
+    <section id="tab-projets" class="tab-section hidden space-y-6">
+      <div class="card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-base">Projets (NUM_ACTION_ODN)</h2>
+          <button type="button" class="btn btn-primary text-xs" onclick="switchTab('ajouter'); switchAjouterSubtab('projet');">+ Nouveau Projet</button>
+        </div>
+        <div id="list-projets" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5 space-y-3">
+          <h2 class="font-bold text-base">Entreprises (1 Entreprise → n ODS)</h2>
+          <div id="list-entreprises" class="space-y-2.5"></div>
+        </div>
+        <div class="card p-5 space-y-3">
+          <h2 class="font-bold text-base">Ordres de Service — ODS (1 ODS → 1 Entreprise)</h2>
+          <div id="list-ods" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="card p-5 space-y-3">
+        <h2 class="font-bold text-base">Centres de Maintenance (CMP)</h2>
+        <div id="list-cmp" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- 4. AJOUTER (2 SOUS-ONGLETS + ÉTAT JOURNALIER + ÉCARTS/SIGNATURES) -->
+    <section id="tab-ajouter" class="tab-section hidden space-y-6">
+      <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="subtab-base" class="sub-tab active" onclick="switchAjouterSubtab('base')">1. Éléments de base (CMP, Entreprise, ODS)</button>
+          <button type="button" id="subtab-projet" class="sub-tab" onclick="switchAjouterSubtab('projet')">2. Nouveau Projet (Sélection rapide)</button>
+        </div>
+        <span class="text-xs font-semibold" style="color: var(--muted);">Règle MERISE : 1 Entreprise → n ODS | 1 ODS → 1 Entreprise</span>
+      </div>
+
+      <!-- Sous-onglet 1 : Éléments de base -->
+      <div id="ajouter-panel-base" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form class="card p-5 space-y-3" onsubmit="submitBaseEntity(event, 'cmp')">
+          <h3 class="font-bold text-base">Ajouter un CMP</h3>
+          <input id="cmp-code" class="input" placeholder="CODE_CMP (ex: CMP-04)" required />
+          <input id="cmp-nom" class="input" placeholder="NOM_CMP (ex: CMP Maghnia)" required />
+          <input id="cmp-dir" class="input" placeholder="DIRECTEUR_CMP" required />
+          <button type="submit" class="btn btn-primary w-full">Enregistrer CMP</button>
+        </form>
+
+        <form class="card p-5 space-y-3" onsubmit="submitBaseEntity(event, 'entreprise')">
+          <h3 class="font-bold text-base">Ajouter une Entreprise</h3>
+          <input id="ent-code" class="input" placeholder="CODE_ENTREPRISE (ex: ENT-05)" required />
+          <input id="ent-nom" class="input" placeholder="NOM_ENTREPRISE" required />
+          <input id="ent-contrat" class="input" placeholder="REF_CONTRAT / BC" required />
+          <input id="ent-tel" class="input" placeholder="TEL_ENTREPRISE" required />
+          <button type="submit" class="btn btn-primary w-full">Enregistrer Entreprise</button>
+        </form>
+
+        <form class="card p-5 space-y-3" onsubmit="submitBaseEntity(event, 'ods')">
+          <h3 class="font-bold text-base">Ajouter un ODS</h3>
+          <input id="ods-ref" class="input" placeholder="REF_ODS (ex: ODS-2026-160)" required />
+          <select id="ods-ent" class="select" required></select>
+          <input id="ods-date" type="date" class="input" required />
+          <input id="ods-delai" type="number" class="input" placeholder="Délai exécution (jours)" value="30" required />
+          <button type="submit" class="btn btn-gold w-full">Enregistrer ODS</button>
+        </form>
+      </div>
+
+      <!-- Sous-onglet 2 : Nouveau Projet (Canevas unifié 19 calibres + PC, AUCUN doublon) -->
+      <div id="ajouter-panel-projet" class="hidden">
+        <form class="card p-6 space-y-6" onsubmit="submitProject(event)">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color: var(--border);">
+            <div>
+              <h3 class="font-bold text-lg">Créer un Projet (Sélection rapide des éléments existants)</h3>
+              <p class="text-xs" style="color: var(--muted);">Sélectionnez simplement le CMP, l'Entreprise et l'ODS déjà enregistrés.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="text-xs font-bold block mb-1">CMP enregistré</label>
+              <select id="p-cmp" class="select" required></select>
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">Entreprise enregistrée</label>
+              <select id="p-ent" class="select" required onchange="syncOdsByEnterprise()"></select>
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">ODS enregistré</label>
+              <select id="p-ods" class="select" required></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <input id="p-odn" class="input" placeholder="NUM_ACTION_ODN (ex: 259100)" required />
+            <input id="p-intitule" class="input md:col-span-2" placeholder="INTITULE_PROJET" required />
+            <select id="p-nature" class="select">
+              <option value="Modernisation">Modernisation</option>
+              <option value="Maintenance">Maintenance</option>
+            </select>
+            <input id="p-msan" class="input" placeholder="REF_MSAN (ex: MSAN-NORD)" required />
+            <input id="p-tetes" class="input" placeholder="REF_TETES (ex: T1-T4)" required />
+            <input id="p-ttc" type="number" class="input" placeholder="TOTAL_TTC_DQE (DA)" value="1250000" />
+            <div>
+              <label class="text-xs font-bold block mb-1">PC prévus (unités)</label>
+              <input id="p-pc" type="number" min="0" class="input" value="12" oninput="updateCanevasTotals()" />
+            </div>
+          </div>
+
+          <!-- Bloc Canevas Unifié (19 calibres MERISE) -->
+          <div class="p-4 rounded-xl border space-y-4" style="background: var(--surface-2); border-color: var(--border);">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-sm">Canevas (Quantités prévues en ML — 19 calibres MERISE)</h4>
+              <div id="canevas-live-totals" class="flex flex-wrap gap-2 text-xs font-bold"></div>
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-xs font-bold uppercase" style="color: var(--primary-2);">Conduite (C_QTE_8P .. 1792P)</p>
+              <div id="canevas-conduite-grid" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2"></div>
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-xs font-bold uppercase" style="color: var(--accent);">Façade (F_QTE_8P .. 112P)</p>
+              <div id="canevas-facade-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-xs font-bold uppercase" style="color: var(--gold-dark);">Aérien (A_QTE_8P .. 112P)</p>
+              <div id="canevas-aerien-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="btn btn-gold">Enregistrer le Projet & Canevas</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- État Journalier & Écarts / Signatures -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form class="card p-5 space-y-3" onsubmit="submitEtat(event)">
+          <h3 class="font-bold text-base">Saisir un État Journalier</h3>
+          <select id="etat-projet" class="select" required></select>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="etat-date" type="date" class="input" required />
+            <input id="etat-ml" type="number" min="0" class="input" placeholder="ML déposés aujourd'hui" required />
+            <input id="etat-pc" type="number" min="0" class="input" placeholder="PC déposés" value="0" />
+            <input id="etat-surv" class="input" placeholder="Surveillant chantier" required />
+          </div>
+          <input id="etat-obs" class="input" placeholder="Observation / Reversement magasin" />
+          <button type="submit" class="btn btn-primary w-full">Ajouter l'État Journalier</button>
+        </form>
+
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base">Écarts & Signatures</h3>
+            <button type="button" class="btn btn-outline text-xs" onclick="openModal('scan-modal')">📷 Scanner PV / Visa</button>
+          </div>
+          <div id="ecarts-list" class="space-y-2 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ANALYSE & RECHERCHE 360° -->
+    <section id="tab-analyse" class="tab-section hidden space-y-6">
+      <div class="card p-5 flex flex-wrap items-center gap-3">
+        <input id="search-360" class="input flex-1 min-w-[220px]" placeholder="Rechercher par N° ODN, projet, MSAN, entreprise, ODS..." oninput="renderAnalyse360()" />
+        <select id="filter-nature-360" class="select max-w-[200px]" onchange="renderAnalyse360()">
+          <option value="">Toutes natures</option>
+          <option value="Modernisation">Modernisation</option>
+          <option value="Maintenance">Maintenance</option>
+        </select>
+      </div>
+      <div id="analyse-360-results" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 6. ADMIN SITE LUX-R -->
+    <section id="tab-admin" class="tab-section hidden space-y-6">
+      <div class="card p-6 space-y-4">
+        <h2 class="font-bold text-lg">Administration & Persistance LUX-R</h2>
+        <p class="text-sm" style="color: var(--muted);">Toutes les données sont enregistrées localement dans votre navigateur (<code>localStorage</code>).</p>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" class="btn btn-gold" onclick="resetDemoData()">🔄 Recharger les données de test</button>
+          <button type="button" class="btn btn-outline" onclick="toggleTheme()">🌓 Basculer Clair / Sombre</button>
+          <button type="button" class="btn btn-danger" onclick="clearAllData()">🗑️ Vider toutes les données</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       MODALE IMPRIMER
+       ===================================================================== -->
+  <div id="print-modal" class="modal-backdrop" onclick="if(event.target===this)closeModal('print-modal')">
+    <div class="modal-panel p-6 space-y-4">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border);">
+        <h3 class="font-bold text-lg">🖨️ Options d'impression</h3>
+        <button type="button" class="btn btn-outline" onclick="closeModal('print-modal')">✕</button>
+      </div>
+      <p class="text-sm" style="color: var(--muted);">Imprimez la synthèse des projets ou ouvrez l'Attestation officielle N&B.</p>
+      <div class="flex flex-wrap gap-3">
+        <button type="button" class="btn btn-primary" onclick="triggerPrintSummary()">Imprimer la synthèse</button>
+        <button type="button" class="btn btn-gold" onclick="closeModal('print-modal'); openAttestationModal();">📄 Attestation N&B (A4)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE PDF
+       ===================================================================== -->
+  <div id="pdf-modal" class="modal-backdrop" onclick="if(event.target===this)closeModal('pdf-modal')">
+    <div class="modal-panel p-6 space-y-4">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border);">
+        <h3 class="font-bold text-lg">📕 Export PDF (via boîte d'impression A4)</h3>
+        <button type="button" class="btn btn-outline" onclick="closeModal('pdf-modal')">✕</button>
+      </div>
+      <p class="text-sm" style="color: var(--muted);">Choisissez « Enregistrer au format PDF » dans la fenêtre d'impression de votre navigateur.</p>
+      <div class="flex flex-wrap gap-3">
+        <button type="button" class="btn btn-primary" onclick="closeModal('pdf-modal'); openAttestationModal();">Générer PDF — Attestation N&B</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('pdf-modal'); triggerPrintSummary();">Générer PDF — Rapport Projets</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE SCANNER
+       ===================================================================== -->
+  <div id="scan-modal" class="modal-backdrop" onclick="if(event.target===this)closeScanModal()">
+    <div class="modal-panel p-6 space-y-4">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border);">
+        <h3 class="font-bold text-lg">📷 Scanner Document (Caméra / Fichier)</h3>
+        <button type="button" class="btn btn-outline" onclick="closeScanModal()">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-3">
+          <input type="file" accept="image/*" class="input" onchange="handleScanFile(event)" />
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline text-xs" onclick="startScanCamera()">Caméra</button>
+            <button type="button" class="btn btn-outline text-xs" onclick="rotateScan()">↻ Rotation</button>
+            <button type="button" class="btn btn-outline text-xs" id="scan-bw-btn" onclick="toggleScanBW()">Filtre N&B: ON</button>
+          </div>
+          <select id="scan-project-link" class="select"></select>
+          <button type="button" class="btn btn-gold w-full" onclick="saveScanToHistory()">Enregistrer dans l'historique</button>
+        </div>
+
+        <div class="border rounded-xl p-3 flex items-center justify-center min-h-[220px]" style="border-color: var(--border); background: var(--surface-2);">
+          <video id="scan-video" class="hidden max-h-56 rounded" autoplay playsinline></video>
+          <img id="scan-preview-img" class="hidden max-h-56 rounded object-contain" alt="Aperçu scan" />
+          <span id="scan-placeholder" class="text-xs" style="color: var(--muted);">Aucun document chargé</span>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="font-bold text-sm">Historique des scans (localStorage)</h4>
+        <div id="scan-history-list" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE OFFICIELLE ATTESTATION N&B (NIVEAU SUPÉRIEUR)
+       ===================================================================== -->
+  <div id="att-modal" role="dialog" aria-modal="true" aria-label="Attestation de dépose globale" onclick="if(event.target===this)closeAttestationModal()">
+    <div class="modal-panel" style="max-width: 920px;">
+      <div class="no-print flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b" style="background:#0F172A; color:#fff; border-color:#334155;">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-sm">📄 Attestation de dépose globale (EN-PR-R3-01-03)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="att-color-btn" class="btn btn-outline text-xs" style="color:#fff; border-color:#64748B;" onclick="toggleAttColorMode()">Mode: N&B strict</button>
+          <button type="button" class="btn btn-gold text-xs" onclick="printAttestation()">🖨️ Imprimer / PDF A4</button>
+          <button type="button" class="btn btn-outline text-xs" style="color:#fff; border-color:#64748B;" onclick="closeAttestationModal()">✕</button>
+        </div>
+      </div>
+      <div id="att-paper-container" class="p-4 bg-slate-200 overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <!-- Zone dédiée à l'impression de synthèse -->
+  <div id="print-preview-area" class="hidden"></div>
+
+  <!-- Conteneur Toast -->
+  <div id="toast-box"></div>
+
+  <script>
+    /* =====================================================================
+       CONSTANTES MÉTIER MERISE (19 CALIBRES)
+       ===================================================================== */
+    const STORAGE_KEY = 'LUXR_AT_TLEMCEN_V1';
+    const GAUGES_CONDUITE = ['8P', '14P', '28P', '56P', '112P', '224P', '448P', '896P', '1792P'];
+    const GAUGES_FACADE   = ['8P', '14P', '28P', '56P', '112P'];
+    const GAUGES_AERIEN   = ['8P', '14P', '28P', '56P', '112P'];
+
+    let attStrictBW = true;
+    let scanBW = true;
+    let scanRotation = 0;
+    let scanDataUrl = '';
+    let scanStream = null;
+
+    function createEmptyCanevas() {
+      const c = {};
+      GAUGES_CONDUITE.forEach(g => c['C_' + g] = 0);
+      GAUGES_FACADE.forEach(g => c['F_' + g] = 0);
+      GAUGES_AERIEN.forEach(g => c['A_' + g] = 0);
+      return c;
+    }
+
+    function getDemoState() {
+      return {
+        theme: 'light',
+        selectedProjectId: 'PRJ-258094',
+        cmp: [
+          { code: 'CMP-IMAMA', nom: 'CMP Imama', directeur: 'Benali Karim' },
+          { code: 'CMP-MANSOURAH', nom: 'CMP Mansourah', directeur: 'Khelifi Nadia' },
+          { code: 'CMP-NEDROMA', nom: 'CMP Nedroma', directeur: 'Taleb Omar' }
+        ],
+        entreprises: [
+          { code: 'ENT-01', nom: 'BOUDJEMAA ABDELGHANI', contrat: 'CTR-2026-01 / BC-159', tel: '0770 11 22 33' },
+          { code: 'ENT-02', nom: 'SARL TLEMCEN RÉSEAUX', contrat: 'CTR-2026-04 / BC-162', tel: '0550 44 55 66' },
+          { code: 'ENT-03', nom: 'EURL FIBRE OUEST', contrat: 'CTR-2026-07 / BC-168', tel: '0661 77 88 99' },
+          { code: 'ENT-04', nom: 'STE Télécom Sud', contrat: 'CTR-2026-11 / BC-174', tel: '0771 90 12 34' }
+        ],
+        ods: [
+          { ref: 'ODS-159-2026', entrepriseCode: 'ENT-01', date: '2026-07-22', delai: 45 },
+          { ref: 'ODS-162-2026', entrepriseCode: 'ENT-02', date: '2026-08-05', delai: 30 },
+          { ref: 'ODS-168-2026', entrepriseCode: 'ENT-03', date: '2026-08-19', delai: 60 },
+          { ref: 'ODS-174-2026', entrepriseCode: 'ENT-01', date: '2026-09-02', delai: 40 }
+        ],
+        projets: [
+          {
+            id: 'PRJ-258094',
+            odn: '258094',
+            intitule: 'Dépose cuivre MSAN Ain Douz Nord Imama',
+            nature: 'Modernisation',
+            cmpCode: 'CMP-IMAMA',
+            entrepriseCode: 'ENT-01',
+            odsRef: 'ODS-159-2026',
+            msan: 'MSAN AIN DOUZ NORT IMAMA',
+            tetes: 'T1 - T2',
+            ttc: 3450000,
+            pcPrevu: 14,
+            canevas: { ...createEmptyCanevas(), C_8P: 1296, C_14P: 1169, C_28P: 1960, C_56P: 659, C_112P: 612, C_224P: 526, F_8P: 189, F_14P: 257, A_28P: 368, A_56P: 644, A_112P: 67 }
+          },
+          {
+            id: 'PRJ-258110',
+            odn: '258110',
+            intitule: 'Dépose réseau cuivre Koudiet',
+            nature: 'Maintenance',
+            cmpCode: 'CMP-MANSOURAH',
+            entrepriseCode: 'ENT-02',
+            odsRef: 'ODS-162-2026',
+            msan: 'MSAN KOUDIET',
+            tetes: 'T3 - T5',
+            ttc: 1890000,
+            pcPrevu: 8,
+            canevas: { ...createEmptyCanevas(), C_14P: 820, C_28P: 540, C_56P: 310, F_8P: 150, A_14P: 240 }
+          },
+          {
+            id: 'PRJ-258145',
+            odn: '258145',
+            intitule: 'Modernisation boucle locale Nedroma Centre',
+            nature: 'Modernisation',
+            cmpCode: 'CMP-NEDROMA',
+            entrepriseCode: 'ENT-03',
+            odsRef: 'ODS-168-2026',
+            msan: 'MSAN NEDROMA-01',
+            tetes: 'T1 - T6',
+            ttc: 4120000,
+            pcPrevu: 18,
+            canevas: { ...createEmptyCanevas(), C_28P: 1100, C_112P: 780, C_448P: 420, F_28P: 300, A_56P: 490 }
+          },
+          {
+            id: 'PRJ-258190',
+            odn: '258190',
+            intitule: 'Extension dépose zone industrielle Imama',
+            nature: 'Modernisation',
+            cmpCode: 'CMP-IMAMA',
+            entrepriseCode: 'ENT-01',
+            odsRef: 'ODS-174-2026',
+            msan: 'MSAN ZI-IMAMA',
+            tetes: 'T2 - T4',
+            ttc: 2250000,
+            pcPrevu: 10,
+            canevas: { ...createEmptyCanevas(), C_8P: 500, C_56P: 600, A_8P: 320 }
+          }
+        ],
+        etats: [
+          { id: 'ET-1', projetId: 'PRJ-258094', date: '2026-10-11', ml: 1420, pc: 4, surv: 'Guerriche Ali', obs: 'Reversement magasin DOT', signe: true },
+          { id: 'ET-2', projetId: 'PRJ-258094', date: '2026-10-15', ml: 2150, pc: 6, surv: 'Guerriche Ali', obs: 'Reversement magasin DOT', signe: true },
+          { id: 'ET-3', projetId: 'PRJ-258094', date: '2026-10-22', ml: 1890, pc: 3, surv: 'Guerriche Ali', obs: 'Clôture reversement', signe: false },
+          { id: 'ET-4', projetId: 'PRJ-258110', date: '2026-10-12', ml: 980, pc: 3, surv: 'Mansouri Reda', obs: 'RAS', signe: true }
+        ],
+        scans: []
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const demo = getDemoState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(demo));
+          return demo;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        console.error('Erreur chargement localStorage:', e);
+        return getDemoState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Erreur sauvegarde localStorage:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold shadow-lg';
+      el.style.cssText = 'background:#0F172A; color:#F8FAFC; border:1px solid var(--gold);';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    /* =====================================================================
+       NAVIGATION
+       ===================================================================== */
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('tab-' + tabName)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      renderAll();
+    }
+
+    function switchAjouterSubtab(sub) {
+      const isBase = sub === 'base';
+      document.getElementById('subtab-base')?.classList.toggle('active', isBase);
+      document.getElementById('subtab-projet')?.classList.toggle('active', !isBase);
+      document.getElementById('ajouter-panel-base')?.classList.toggle('hidden', !isBase);
+      document.getElementById('ajouter-panel-projet')?.classList.toggle('hidden', isBase);
+    }
+
+    /* =====================================================================
+       CALCULS MÉTIER
+       ===================================================================== */
+    function getCanevasTotal(canevas = {}) {
+      return Object.values(canevas).reduce((sum, v) => sum + (Number(v) || 0), 0);
+    }
+
+    function getProjectStats(projectId) {
+      const prj = state.projets.find(p => p.id === projectId);
+      const prévu = prj ? getCanevasTotal(prj.canevas) : 0;
+      const etats = state.etats.filter(e => e.projetId === projectId);
+      const déposé = etats.reduce((sum, e) => sum + (Number(e.ml) || 0), 0);
+      const pcDéposé = etats.reduce((sum, e) => sum + (Number(e.pc) || 0), 0);
+      return { prévu, déposé, pcDéposé, etats };
+    }
+
+    /* =====================================================================
+       RENDU GLOBAL
+       ===================================================================== */
+    function renderAll() {
+      populateSelects();
+      renderDashboard();
+      renderComptage();
+      renderProjetsTab();
+      renderEcartsSignatures();
+      renderAnalyse360();
+      renderScanHistory();
+    }
+
+    function populateSelects() {
+      const cmpOpts = state.cmp.map(c => `<option value="${c.code}">${c.code} — ${c.nom}</option>`).join('');
+      const entOpts = state.entreprises.map(e => `<option value="${e.code}">${e.code} — ${e.nom}</option>`).join('');
+      const prjOpts = state.projets.map(p => `<option value="${p.id}">ODN ${p.odn} — ${p.intitule}</option>`).join('');
+
+      const pCmp = document.getElementById('p-cmp');
+      const pEnt = document.getElementById('p-ent');
+      const odsEnt = document.getElementById('ods-ent');
+      const etatPrj = document.getElementById('etat-projet');
+      const compPrj = document.getElementById('comptage-project-select');
+      const scanPrj = document.getElementById('scan-project-link');
+
+      if (pCmp) pCmp.innerHTML = cmpOpts;
+      if (pEnt) pEnt.innerHTML = entOpts;
+      if (odsEnt) odsEnt.innerHTML = entOpts;
+      if (etatPrj) etatPrj.innerHTML = prjOpts;
+      if (scanPrj) scanPrj.innerHTML = `<option value="">— Lier à un projet —</option>` + prjOpts;
+
+      if (compPrj) {
+        compPrj.innerHTML = prjOpts;
+        if (state.selectedProjectId && state.projets.some(p => p.id === state.selectedProjectId)) {
+          compPrj.value = state.selectedProjectId;
+        }
+      }
+      syncOdsByEnterprise();
+    }
+
+    function syncOdsByEnterprise() {
+      const entCode = document.getElementById('p-ent')?.value;
+      const pOds = document.getElementById('p-ods');
+      if (!pOds) return;
+      const filtered = state.ods.filter(o => !entCode || o.entrepriseCode === entCode);
+      const list = filtered.length ? filtered : state.ods;
+      pOds.innerHTML = list.map(o => `<option value="${o.ref}">${o.ref} (${o.entrepriseCode})</option>`).join('');
+    }
+
+    function renderDashboard() {
+      const totalPrevu = state.projets.reduce((s, p) => s + getCanevasTotal(p.canevas), 0);
+      const totalDepose = state.etats.reduce((s, e) => s + (Number(e.ml) || 0), 0);
+      const totalPc = state.projets.reduce((s, p) => s + (Number(p.pcPrevu) || 0), 0);
+
+      document.getElementById('dash-kpis').innerHTML = `
+        <div class="card p-4"><div class="text-xs" style="color:var(--muted);">Projets actifs</div><div class="text-2xl font-black mt-1">${state.projets.length}</div></div>
+        <div class="card p-4"><div class="text-xs" style="color:var(--muted);">Total prévu (ML)</div><div class="text-2xl font-black mt-1">${totalPrevu.toLocaleString('fr-FR')}</div></div>
+        <div class="card p-4"><div class="text-xs" style="color:var(--muted);">Total déposé (ML)</div><div class="text-2xl font-black mt-1" style="color:var(--accent);">${totalDepose.toLocaleString('fr-FR')}</div></div>
+        <div class="card p-4"><div class="text-xs" style="color:var(--muted);">PC prévus</div><div class="text-2xl font-black mt-1" style="color:var(--gold-dark);">${totalPc}</div></div>
+      `;
+
+      document.getElementById('dash-bars').innerHTML = state.projets.map(p => {
+        const st = getProjectStats(p.id);
+        const pct = st.prévu > 0 ? Math.min(100, Math.round((st.déposé / st.prévu) * 100)) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold">
+              <span>ODN ${p.odn} — ${p.intitule}</span>
+              <span>${st.déposé.toLocaleString('fr-FR')} / ${st.prévu.toLocaleString('fr-FR')} ML (${pct}%)</span>
+            </div>
+            <div class="h-2.5 rounded-full overflow-hidden" style="background:var(--surface-2);">
+              <div class="h-full" style="width:${pct}%; background:var(--primary-2);"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('dash-recent').innerHTML = state.etats.slice(-5).reverse().map(e => `
+        <div class="p-2.5 rounded-lg border flex justify-between items-center" style="border-color:var(--border);">
+          <div>
+            <div class="font-semibold">${e.projetId} — ${e.ml} ML</div>
+            <div class="text-xs" style="color:var(--muted);">${e.date} • ${e.surv}</div>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded font-bold" style="background:${e.signe ? '#DCFCE7;color:#166534' : '#FEF3C7;color:#92400E'};">
+            ${e.signe ? 'Signé' : 'En attente'}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function renderComptage() {
+      const sel = document.getElementById('comptage-project-select');
+      const pid = sel?.value || state.selectedProjectId;
+      state.selectedProjectId = pid;
+      saveState();
+
+      const prj = state.projets.find(p => p.id === pid) || state.projets[0];
+      if (!prj) return;
+
+      const st = getProjectStats(prj.id);
+      const ecart = st.déposé - st.prévu;
+
+      document.getElementById('comptage-kpis').innerHTML = `
+        <div class="card p-4">
+          <div class="text-xs" style="color:var(--muted);">Total Prévu (Canevas)</div>
+          <div class="text-2xl font-black mt-1">${st.prévu.toLocaleString('fr-FR')} ML</div>
+        </div>
+        <div class="card p-4 flex flex-col justify-between gap-2" style="border-color: var(--gold);">
+          <div>
+            <div class="text-xs" style="color:var(--muted);">Total Déposé</div>
+            <div class="text-2xl font-black mt-1" style="color:var(--accent);">${st.déposé.toLocaleString('fr-FR')} ML</div>
+          </div>
+          <button type="button" class="btn btn-gold text-xs w-full" onclick="openAttestationModal()">📄 Attestation N&B</button>
+        </div>
+        <div class="card p-4">
+          <div class="text-xs" style="color:var(--muted);">Écart ML</div>
+          <div class="text-2xl font-black mt-1" style="color:${ecart >= 0 ? 'var(--accent)' : 'var(--danger)'};">${ecart >= 0 ? '+' : ''}${ecart.toLocaleString('fr-FR')}</div>
+        </div>
+        <div class="card p-4">
+          <div class="text-xs" style="color:var(--muted);">PC Prévus / Déposés</div>
+          <div class="text-2xl font-black mt-1">${prj.pcPrevu || 0} / ${st.pcDéposé}</div>
+        </div>
+      `;
+
+      const rows = [];
+      const addGaugeRows = (prefix, label, list) => {
+        list.forEach(g => {
+          const prev = Number(prj.canevas?.[prefix + g]) || 0;
+          const dep = Math.round(prev * (st.prévu > 0 ? Math.min(1, st.déposé / st.prévu) : 0));
+          const diff = dep - prev;
+          const pct = prev > 0 ? Math.round((dep / prev) * 100) : 0;
+          rows.push(`
+            <tr class="border-b" style="border-color:var(--border);">
+              <td class="py-1.5 px-3 font-semibold">${label}</td>
+              <td class="py-1.5 px-3">${g}</td>
+              <td class="py-1.5 px-3 text-right">${prev}</td>
+              <td class="py-1.5 px-3 text-right">${dep}</td>
+              <td class="py-1.5 px-3 text-right">${diff}</td>
+              <td class="py-1.5 px-3 text-right">${pct}%</td>
+            </tr>
+          `);
+        });
+      };
+      addGaugeRows('C_', 'Conduite', GAUGES_CONDUITE);
+      addGaugeRows('F_', 'Façade', GAUGES_FACADE);
+      addGaugeRows('A_', 'Aérien', GAUGES_AERIEN);
+      document.getElementById('comptage-tbody').innerHTML = rows.join('');
+    }
+
+    function renderProjetsTab() {
+      document.getElementById('list-projets').innerHTML = state.projets.map(p => {
+        const st = getProjectStats(p.id);
+        return `
+          <div class="p-4 rounded-xl border space-y-2" style="border-color:var(--border); background:var(--surface-2);">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold">ODN ${p.odn} — ${p.intitule}</div>
+                <div class="text-xs" style="color:var(--muted);">CMP: ${p.cmpCode} • Ent: ${p.entrepriseCode} • ODS: ${p.odsRef} • PC: ${p.pcPrevu || 0}</div>
+              </div>
+              <button type="button" class="btn btn-danger text-xs py-1 px-2" onclick="deleteEntity('projet', '${p.id}')">Supprimer</button>
+            </div>
+            <div class="text-xs font-semibold">Prévu: ${st.prévu.toLocaleString('fr-FR')} ML | Déposé: ${st.déposé.toLocaleString('fr-FR')} ML</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('list-entreprises').innerHTML = state.entreprises.map(e => {
+        const odsCount = state.ods.filter(o => o.entrepriseCode === e.code).length;
+        return `
+          <div class="p-3 rounded-xl border flex items-center justify-between gap-2" style="border-color:var(--border);">
+            <div>
+              <div class="font-bold text-sm">${e.code} — ${e.nom}</div>
+              <div class="text-xs" style="color:var(--muted);">${e.contrat} • ${odsCount} ODS rattaché(s)</div>
+            </div>
+            <button type="button" class="btn btn-danger text-xs py-1 px-2" onclick="deleteEntity('entreprise', '${e.code}')">Supprimer</button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('list-ods').innerHTML = state.ods.map(o => `
+        <div class="p-3 rounded-xl border flex items-center justify-between gap-2" style="border-color:var(--border);">
+          <div>
+            <div class="font-bold text-sm">${o.ref}</div>
+            <div class="text-xs" style="color:var(--muted);">Entreprise unique: <b>${o.entrepriseCode}</b> • Date: ${o.date} • Délai: ${o.delai}j</div>
+          </div>
+          <button type="button" class="btn btn-danger text-xs py-1 px-2" onclick="deleteEntity('ods', '${o.ref}')">Supprimer</button>
+        </div>
+      `).join('');
+
+      document.getElementById('list-cmp').innerHTML = state.cmp.map(c => `
+        <div class="p-3 rounded-xl border flex items-center justify-between gap-2" style="border-color:var(--border);">
+          <div>
+            <div class="font-bold text-sm">${c.code} — ${c.nom}</div>
+            <div class="text-xs" style="color:var(--muted);">Dir: ${c.directeur}</div>
+          </div>
+          <button type="button" class="btn btn-danger text-xs py-1 px-2" onclick="deleteEntity('cmp', '${c.code}')">Supprimer</button>
+        </div>
+      `).join('');
+    }
+
+    function renderEcartsSignatures() {
+      document.getElementById('ecarts-list').innerHTML = state.etats.map(e => `
+        <div class="p-2.5 rounded-lg border flex items-center justify-between gap-2" style="border-color:var(--border);">
+          <div>
+            <div class="font-semibold">${e.projetId} (${e.date}) — ${e.ml} ML, ${e.pc} PC</div>
+            <div class="text-xs" style="color:var(--muted);">${e.obs || 'RAS'}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="btn btn-outline text-xs py-1 px-2" onclick="toggleSignature('${e.id}')">${e.signe ? '✓ Signé' : 'Signer'}</button>
+            <button type="button" class="btn btn-danger text-xs py-1 px-2" onclick="deleteEntity('etat', '${e.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAnalyse360() {
+      const q = (document.getElementById('search-360')?.value || '').toLowerCase().trim();
+      const nat = document.getElementById('filter-nature-360')?.value || '';
+      const filtered = state.projets.filter(p => {
+        const matchNat = !nat || p.nature === nat;
+        const hay = `${p.odn} ${p.intitule} ${p.msan} ${p.entrepriseCode} ${p.odsRef} ${p.cmpCode}`.toLowerCase();
+        return matchNat && (!q || hay.includes(q));
+      });
+
+      document.getElementById('analyse-360-results').innerHTML = filtered.map(p => {
+        const st = getProjectStats(p.id);
+        const ent = state.entreprises.find(e => e.code === p.entrepriseCode);
+        const cmp = state.cmp.find(c => c.code === p.cmpCode);
+        return `
+          <div class="card p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded" style="background:var(--surface-2); border:1px solid var(--border);">ODN ${p.odn}</span>
+              <span class="text-xs font-semibold" style="color:var(--primary-2);">${p.nature}</span>
+            </div>
+            <h3 class="font-bold text-base">${p.intitule}</h3>
+            <p class="text-xs" style="color:var(--muted);">CMP: ${cmp?.nom || p.cmpCode} • Entreprise: ${ent?.nom || p.entrepriseCode} • ODS: ${p.odsRef}</p>
+            <div class="text-xs font-semibold pt-1">Prévu: ${st.prévu.toLocaleString('fr-FR')} ML | Déposé: ${st.déposé.toLocaleString('fr-FR')} ML | PC: ${p.pcPrevu || 0}</div>
+            <div class="pt-2 flex gap-2">
+              <button type="button" class="btn btn-gold text-xs" onclick="state.selectedProjectId='${p.id}'; openAttestationModal();">📄 Attestation N&B</button>
+              <button type="button" class="btn btn-outline text-xs" onclick="state.selectedProjectId='${p.id}'; switchTab('comptage');">Voir Comptage</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =====================================================================
+       CANEVAS UNIFIÉ (19 CALIBRES)
+       ===================================================================== */
+    function buildCanevasInputs() {
+      const renderGrid = (containerId, prefix, list) => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = list.map(g => `
+          <div class="p-2 rounded-lg border" style="background:var(--surface); border-color:var(--border);">
+            <label class="text-[11px] font-bold block mb-1">${prefix}${g}</label>
+            <input type="number" min="0" value="0" data-gauge="${prefix}${g}" class="input py-1 px-2 text-xs canevas-input" oninput="updateCanevasTotals()" />
+          </div>
+        `).join('');
+      };
+      renderGrid('canevas-conduite-grid', 'C_', GAUGES_CONDUITE);
+      renderGrid('canevas-facade-grid', 'F_', GAUGES_FACADE);
+      renderGrid('canevas-aerien-grid', 'A_', GAUGES_AERIEN);
+      updateCanevasTotals();
+    }
+
+    function updateCanevasTotals() {
+      let cSum = 0, fSum = 0, aSum = 0;
+      document.querySelectorAll('.canevas-input').forEach(inp => {
+        const val = Number(inp.value) || 0;
+        const k = inp.dataset.gauge || '';
+        if (k.startsWith('C_')) cSum += val;
+        else if (k.startsWith('F_')) fSum += val;
+        else if (k.startsWith('A_')) aSum += val;
+      });
+      const pc = Number(document.getElementById('p-pc')?.value) || 0;
+      const box = document.getElementById('canevas-live-totals');
+      if (box) {
+        box.innerHTML = `
+          <span class="px-2.5 py-1 rounded bg-white border">Conduite: ${cSum} ML</span>
+          <span class="px-2.5 py-1 rounded bg-white border">Façade: ${fSum} ML</span>
+          <span class="px-2.5 py-1 rounded bg-white border">Aérien: ${aSum} ML</span>
+          <span class="px-2.5 py-1 rounded bg-slate-900 text-amber-300">Total: ${cSum + fSum + aSum} ML</span>
+          <span class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-900">PC: ${pc}</span>
+        `;
+      }
+    }
+
+    /* =====================================================================
+       CRUD & ACTIONS
+       ===================================================================== */
+    function submitBaseEntity(ev, type) {
+      ev.preventDefault();
+      if (type === 'cmp') {
+        const code = document.getElementById('cmp-code').value.trim();
+        const nom = document.getElementById('cmp-nom').value.trim();
+        const directeur = document.getElementById('cmp-dir').value.trim();
+        if (state.cmp.some(c => c.code === code)) return showToast('Code CMP déjà existant.');
+        state.cmp.push({ code, nom, directeur });
+        ev.target.reset();
+        showToast('CMP enregistré.');
+      } else if (type === 'entreprise') {
+        const code = document.getElementById('ent-code').value.trim();
+        const nom = document.getElementById('ent-nom').value.trim();
+        const contrat = document.getElementById('ent-contrat').value.trim();
+        const tel = document.getElementById('ent-tel').value.trim();
+        if (state.entreprises.some(e => e.code === code)) return showToast('Code Entreprise déjà existant.');
+        state.entreprises.push({ code, nom, contrat, tel });
+        ev.target.reset();
+        showToast('Entreprise enregistrée.');
+      } else if (type === 'ods') {
+        const ref = document.getElementById('ods-ref').value.trim();
+        const entrepriseCode = document.getElementById('ods-ent').value;
+        const date = document.getElementById('ods-date').value;
+        const delai = Number(document.getElementById('ods-delai').value) || 30;
+        if (state.ods.some(o => o.ref === ref)) return showToast('Référence ODS déjà existante.');
+        state.ods.push({ ref, entrepriseCode, date, delai });
+        ev.target.reset();
+        showToast('ODS enregistré (rattaché à une seule entreprise).');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function submitProject(ev) {
+      ev.preventDefault();
+      const odn = document.getElementById('p-odn').value.trim();
+      const canevas = createEmptyCanevas();
+      document.querySelectorAll('.canevas-input').forEach(inp => {
+        canevas[inp.dataset.gauge] = Number(inp.value) || 0;
+      });
+      const prj = {
+        id: 'PRJ-' + odn,
+        odn,
+        intitule: document.getElementById('p-intitule').value.trim(),
+        nature: document.getElementById('p-nature').value,
+        cmpCode: document.getElementById('p-cmp').value,
+        entrepriseCode: document.getElementById('p-ent').value,
+        odsRef: document.getElementById('p-ods').value,
+        msan: document.getElementById('p-msan').value.trim(),
+        tetes: document.getElementById('p-tetes').value.trim(),
+        ttc: Number(document.getElementById('p-ttc').value) || 0,
+        pcPrevu: Number(document.getElementById('p-pc').value) || 0,
+        canevas
+      };
+      state.projets.push(prj);
+      state.selectedProjectId = prj.id;
+      saveState();
+      ev.target.reset();
+      buildCanevasInputs();
+      renderAll();
+      showToast('Projet & Canevas enregistrés.');
+    }
+
+    function submitEtat(ev) {
+      ev.preventDefault();
+      state.etats.push({
+        id: 'ET-' + Date.now(),
+        projetId: document.getElementById('etat-projet').value,
+        date: document.getElementById('etat-date').value,
+        ml: Number(document.getElementById('etat-ml').value) || 0,
+        pc: Number(document.getElementById('etat-pc').value) || 0,
+        surv: document.getElementById('etat-surv').value.trim(),
+        obs: document.getElementById('etat-obs').value.trim(),
+        signe: false
+      });
+      saveState();
+      ev.target.reset();
+      renderAll();
+      showToast('État journalier ajouté.');
+    }
+
+    function toggleSignature(id) {
+      const et = state.etats.find(e => e.id === id);
+      if (!et) return;
+      et.signe = !et.signe;
+      saveState();
+      renderAll();
+    }
+
+    function deleteEntity(type, key) {
+      if (type === 'projet') {
+        state.projets = state.projets.filter(p => p.id !== key);
+        state.etats = state.etats.filter(e => e.projetId !== key);
+      } else if (type === 'entreprise') {
+        if (state.ods.some(o => o.entrepriseCode === key)) {
+          return showToast('Impossible : cette entreprise possède un ou plusieurs ODS.');
+        }
+        state.entreprises = state.entreprises.filter(e => e.code !== key);
+      } else if (type === 'ods') {
+        state.ods = state.ods.filter(o => o.ref !== key);
+      } else if (type === 'cmp') {
+        state.cmp = state.cmp.filter(c => c.code !== key);
+      } else if (type === 'etat') {
+        state.etats = state.etats.filter(e => e.id !== key);
+      }
+      saveState();
+      renderAll();
+      showToast('Élément supprimé.');
+    }
+
+    function resetDemoData() {
+      state = getDemoState();
+      saveState();
+      applyTheme();
+      renderAll();
+      showToast('Données de test rechargées.');
+    }
+
+    function clearAllData() {
+      state = {
+        theme: state.theme,
+        selectedProjectId: '',
+        cmp: [],
+        entreprises: [],
+        ods: [],
+        projets: [],
+        etats: [],
+        scans: []
+      };
+      saveState();
+      renderAll();
+      showToast('Toutes les données locales ont été vidées.');
+    }
+
+    /* =====================================================================
+       MODALES IMPRESSION / PDF / SCANNER
+       ===================================================================== */
+    function openModal(id) {
+      document.getElementById(id)?.classList.add('open');
+      if (id === 'scan-modal') renderScanHistory();
+    }
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove('open');
+    }
+
+    function triggerPrintSummary() {
+      const area = document.getElementById('print-preview-area');
+      area.innerHTML = `
+        <h1 style="font-size:18pt;font-weight:bold;margin-bottom:8px;">LUX-R × Algérie Télécom — Synthèse Projets</h1>
+        <table border="1" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:10pt;">
+          <thead><tr><th>ODN</th><th>Projet</th><th>CMP</th><th>Entreprise</th><th>ODS</th><th>Prévu ML</th><th>Déposé ML</th></tr></thead>
+          <tbody>${state.projets.map(p => {
+            const st = getProjectStats(p.id);
+            return `<tr><td>${p.odn}</td><td>${p.intitule}</td><td>${p.cmpCode}</td><td>${p.entrepriseCode}</td><td>${p.odsRef}</td><td>${st.prévu}</td><td>${st.déposé}</td></tr>`;
+          }).join('')}</tbody>
+        </table>
+      `;
+      document.body.classList.remove('printing-attestation');
+      window.print();
+    }
+
+    function handleScanFile(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        scanDataUrl = reader.result;
+        stopScanCamera();
+        const img = document.getElementById('scan-preview-img');
+        img.src = scanDataUrl;
+        img.classList.remove('hidden');
+        document.getElementById('scan-placeholder')?.classList.add('hidden');
+        applyScanTransform();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function startScanCamera() {
+      try {
+        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const vid = document.getElementById('scan-video');
+        vid.srcObject = scanStream;
+        vid.classList.remove('hidden');
+        document.getElementById('scan-preview-img')?.classList.add('hidden');
+        document.getElementById('scan-placeholder')?.classList.add('hidden');
+      } catch (e) {
+        showToast('Caméra indisponible — utilisez l\'import fichier.');
+      }
+    }
+
+    function stopScanCamera() {
+      if (scanStream) {
+        scanStream.getTracks().forEach(t => t.stop());
+        scanStream = null;
+      }
+      document.getElementById('scan-video')?.classList.add('hidden');
+    }
+
+    function rotateScan() {
+      scanRotation = (scanRotation + 90) % 360;
+      applyScanTransform();
+    }
+
+    function toggleScanBW() {
+      scanBW = !scanBW;
+      document.getElementById('scan-bw-btn').textContent = 'Filtre N&B: ' + (scanBW ? 'ON' : 'OFF');
+      applyScanTransform();
+    }
+
+    function applyScanTransform() {
+      const img = document.getElementById('scan-preview-img');
+      if (!img) return;
+      img.style.transform = `rotate(${scanRotation}deg)`;
+      img.style.filter = scanBW ? 'grayscale(100%) contrast(145%)' : 'none';
+    }
+
+    function saveScanToHistory() {
+      if (!scanDataUrl) return showToast('Chargez d\'abord une image.');
+      state.scans.unshift({
+        id: 'SCN-' + Date.now(),
+        projetId: document.getElementById('scan-project-link')?.value || '',
+        date: new Date().toLocaleDateString('fr-FR'),
+        dataUrl: scanDataUrl
+      });
+      saveState();
+      renderScanHistory();
+      showToast('Scan enregistré.');
+    }
+
+    function renderScanHistory() {
+      const el = document.getElementById('scan-history-list');
+      if (!el) return;
+      el.innerHTML = state.scans.map(s => `
+        <div class="border rounded-lg p-1.5 space-y-1" style="border-color:var(--border);">
+          <img src="${s.dataUrl}" class="w-full h-20 object-cover rounded" alt="Scan" />
+          <div class="flex justify-between items-center text-[10px]">
+            <span>${s.date}</span>
+            <button type="button" class="text-red-600 font-bold" onclick="deleteScan('${s.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteScan(id) {
+      state.scans = state.scans.filter(s => s.id !== id);
+      saveState();
+      renderScanHistory();
+    }
+
+    function closeScanModal() {
+      stopScanCamera();
+      closeModal('scan-modal');
+    }
+
+    /* =====================================================================
+       ATTESTATION DE DÉPOSE GLOBALE N&B (EN-PR-R3-01-03)
+       ===================================================================== */
+    function openAttestationModal() {
+      const container = document.getElementById('att-paper-container');
+      if (!container) return;
+      container.innerHTML = buildAttestationHTML();
+      syncAttColorButton();
+      document.getElementById('att-modal')?.classList.add('open');
+    }
+
+    function closeAttestationModal() {
+      document.getElementById('att-modal')?.classList.remove('open');
+    }
+
+    function toggleAttColorMode() {
+      attStrictBW = !attStrictBW;
+      const container = document.getElementById('att-paper-container');
+      if (container) container.innerHTML = buildAttestationHTML();
+      syncAttColorButton();
+    }
+
+    function syncAttColorButton() {
+      const btn = document.getElementById('att-color-btn');
+      if (btn) btn.textContent = attStrictBW ? 'Mode: N&B strict' : 'Mode: Couleurs';
+    }
+
+    function buildAttestationHTML() {
+      const prj = state.projets.find(p => p.id === state.selectedProjectId) || state.projets[0] || {
+        odn: '258094', intitule: 'Projet dépose', nature: 'Modernisation',
+        cmpCode: 'CMP-IMAMA', entrepriseCode: 'ENT-01', odsRef: 'ODS-159-2026',
+        msan: 'MSAN', tetes: 'T1-T2', canevas: createEmptyCanevas()
+      };
+      const cmp = state.cmp.find(c => c.code === prj.cmpCode) || { nom: prj.cmpCode };
+      const ent = state.entreprises.find(e => e.code === prj.entrepriseCode) || { nom: prj.entrepriseCode };
+      const ods = state.ods.find(o => o.ref === prj.odsRef) || { date: '2026-07-22' };
+      const etats = state.etats.filter(e => e.projetId === prj.id);
+      const datesRev = etats.map(e => e.date).join(' - ') || '11/10/2026 - 22/10/2026';
+
+      const c = prj.canevas || {};
+      const logoMain = attStrictBW ? '#000000' : '#0E1D4C';
+      const logoAcc  = attStrictBW ? '#000000' : '#0F7B3E';
+
+      const isMod = prj.nature === 'Modernisation';
+
+      return `
+        <div class="att-paper ${attStrictBW ? 'att-bw' : ''}">
+          <div class="att-header">
+            <div class="items-center justify-center">
+              <svg viewBox="0 0 280 120" width="146" height="62" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Algérie Télécom">
+                <rect x="6" y="64" width="11" height="11" fill="${logoAcc}" />
+                <rect x="6" y="83" width="11" height="11" fill="${logoAcc}" />
+                <path d="M18 28 C38 82, 82 108, 138 106 C116 114, 72 116, 36 86 C20 72, 12 50, 18 28 Z" fill="${logoMain}" />
+                <path d="M22 25 C46 5, 92 4, 124 22 C96 20, 56 26, 22 25 Z" fill="${logoMain}" />
+                <path d="M36 52 C56 42, 86 38, 126 24 C122 46, 114 66, 98 76 C74 72, 54 64, 36 52 Z" fill="${logoAcc}" />
+                <text x="272" y="76" text-anchor="end" font-family="Tahoma, Arial, sans-serif" font-size="25" font-weight="700" fill="${logoMain}">اتصالات الجزائر</text>
+                <text x="148" y="115" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-style="italic" font-weight="700" fill="${logoMain}">Toujours plus proche</text>
+              </svg>
+            </div>
+            <div class="items-center text-center">
+              <div class="font-bold text-sm">Attestation de dépose globale de Câble</div>
+              <div class="font-bold text-sm">Cuivre et Autre Matériels</div>
+            </div>
+            <div>
+              <div>Réf : EN-PR-R3-01-03</div>
+              <div>Version : 2.0</div>
+              <div>Date : ${new Date().toLocaleDateString('fr-FR')}</div>
+              <div>Page 1 / 1</div>
+            </div>
+          </div>
+
+          <div class="text-center font-bold mt-2">
+            Direction Opérationnelle des Télécommunications : TLEMCEN
+          </div>
+
+          <div class="mt-2 space-y-1 text-[8.8pt]">
+            <div class="flex flex-wrap justify-between gap-2">
+              <span>CMP : <b>${cmp.nom}</b></span>
+              <span>DESCRIPTION ÉQUIPEMENT : <b>${prj.msan}</b></span>
+            </div>
+            <div>DESCRIPTION DES TÊTES : <b>${prj.tetes}</b></div>
+            <div class="flex flex-wrap items-center gap-4">
+              <span>NATURE DES TRAVAUX :</span>
+              <span>${!isMod ? '■' : '□'} Maintenance</span>
+              <span>${isMod ? '■' : '□'} Modernisation : N° D'ACTION ODN SUR DO PROJECT : <b>${prj.odn}</b></span>
+            </div>
+            <div>
+              SUITE À L'INTERVENTION DE (ENTREPRISE ou ÉQUIPE AT) : <b>${ent.nom}</b> — OBJET DE L'ODS N° <b>${prj.odsRef}</b> DU <b>${ods.date}</b>.
+            </div>
+            <div>
+              ATTESTE QUE LE MATÉRIEL CI-APRÈS DÉSIGNÉ A ÉTÉ REVERSÉ EN DATE DU <b>${datesRev}</b> AU MAGASIN DE LA DOT : <b>TLEMCEN</b>.
+            </div>
+          </div>
+
+          <div class="font-bold mt-2">I) CÂBLES</div>
+          <table class="att-table">
+            <thead>
+              <tr>
+                <th colspan="9">CÂBLE SÉRIE 88-89 (ML)</th>
+                <th colspan="5">CÂBLE SÉRIE 98-99 (ML)</th>
+                <th>Autres</th>
+              </tr>
+              <tr>
+                <th>7²</th><th>14²</th><th>28²</th><th>56²</th><th>112²</th><th>224²</th><th>448²</th><th>896²</th><th>1792²</th>
+                <th>7²</th><th>14²</th><th>28²</th><th>56²</th><th>112²</th>
+                <th>ML</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${c.C_8P || 0}</td><td>${c.C_14P || 0}</td><td>${c.C_28P || 0}</td><td>${c.C_56P || 0}</td><td>${c.C_112P || 0}</td>
+                <td>${c.C_224P || 0}</td><td>${c.C_448P || 0}</td><td>${c.C_896P || 0}</td><td>${c.C_1792P || 0}</td>
+                <td>${c.F_8P || 0}</td><td>${c.F_14P || 0}</td><td>${c.A_28P || 0}</td><td>${c.A_56P || 0}</td><td>${c.A_112P || 0}</td>
+                <td>${(c.F_28P || 0) + (c.F_56P || 0) + (c.F_112P || 0) + (c.A_8P || 0) + (c.A_14P || 0)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="font-bold mt-2">II) AUTRES MATÉRIELS</div>
+          <table class="att-table">
+            <thead>
+              <tr>
+                <th colspan="2">PC</th>
+                <th colspan="2">RÉGLETTE IMMEUBLE</th>
+                <th colspan="5">TÊTE DE CÂBLE SR/RE</th>
+                <th colspan="4">POTEAUX</th>
+              </tr>
+              <tr>
+                <th>7²</th><th>14²</th><th>7²</th><th>14²</th><th>56²</th><th>112²</th><th>224²</th><th>448²</th><th>896²</th>
+                <th>5,50 M</th><th>6,25 M</th><th>7 M</th><th>8 M</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${prj.pcPrevu || 0}</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td>
+                <td>0</td><td>0</td><td>0</td><td>0</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="att-sigs">
+            <div class="att-sig-cell"><b>REPRÉSENTANT DOT/CMRA</b></div>
+            <div class="att-sig-cell"><b>DIRECTEUR DU CMP</b></div>
+            <div class="att-sig-cell"><b>REPRÉSENTANT CIL</b></div>
+            <div class="att-sig-cell" style="grid-column: span 1;"><b>SURVEILLANT DE CHANTIER</b></div>
+            <div class="att-sig-cell" style="grid-column: span 2;"><b>RESPONSABLE DE L'ENTREPRISE</b></div>
+            <div class="att-sig-wide"><b>DATE ET SIGNATURE DU RESPONSABLE MAGASIN DOT</b></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function printAttestation() {
+      const container = document.getElementById('att-paper-container');
+      if (!container) return;
+      const prevBW = attStrictBW;
+      attStrictBW = true;
+      container.innerHTML = buildAttestationHTML();
+      syncAttColorButton();
+      document.body.classList.add('printing-attestation');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-attestation');
+        attStrictBW = prevBW;
+        if (document.getElementById('att-modal')?.classList.contains('open')) {
+          container.innerHTML = buildAttestationHTML();
+        }
+        syncAttColorButton();
+      }, 450);
+    }
+
+    /* =====================================================================
+       INITIALISATION
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      buildCanevasInputs();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
